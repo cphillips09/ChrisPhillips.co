@@ -22,7 +22,7 @@
  *     placeholder with data-prefill, or ?reason=... in the URL) preselects a field.
  *   - Hide a field on one page: data-hide="address" on the placeholder (comma-
  *     separate several keys). Optional fields only; required fields always show.
- *   - Ad tracking: UTM tags, gclid, fbclid, first referrer, landing page and
+ *   - Ad tracking: UTM tags, gclid, fbclid, Meta _fbp/_fbc cookies, first referrer, landing page and
  *     entry time are kept for the browser session and sent with every save.
  *   - Test mode: open any page with ?test=1. Lead IDs then start with "test-",
  *     and auto-replies go to Chris only. ?test=0 turns it off.
@@ -130,6 +130,11 @@
     v = String(v || '').trim();
     var at = v.lastIndexOf('@');
     return at > 0 ? v.slice(0, at) + '@' + v.slice(at + 1).toLowerCase() : v;
+  }
+
+  function cookie(name) {
+    var m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]).slice(0, 300) : '';
   }
 
   function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
@@ -657,6 +662,8 @@
         elapsed_ms: Date.now() - started,
         submitted_at: new Date().toISOString(),
         user_agent: navigator.userAgent.slice(0, 300),
+        fbp: cookie('_fbp'),
+        fbc: cookie('_fbc'),
         test: isTestMode() ? 'yes' : ''
       });
       if (consentAt) { p.consent_version = consent.version; p.consent_at = consentAt; }
